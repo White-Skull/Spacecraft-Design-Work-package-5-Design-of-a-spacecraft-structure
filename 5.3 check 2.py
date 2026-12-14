@@ -10,8 +10,8 @@ SF = 1.5              # Safety factor [-]
 
 # Shell geometry
 R = 0.275             # Inner radius [m]
-L = 1.875             # Shell length [m]
-t1 = 0.001            # Shell thickness [m]
+L = 1.345             # Shell length [m]
+t1 = 0.000565            # Shell thickness [m]
 
 # Material properties
 E_Al = 72.4e9         # Young's modulus aluminium [Pa]
