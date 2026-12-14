@@ -1,3 +1,163 @@
+import math
+
+# ============================================================
+# WP5 - SECTION 5.3: LAUNCH LOADS AND SHELL BUCKLING
+# 1. INPUTS (fill in None values, using SI units)
+# ============================================================
+R = None                    # Inner radius [m]
+L = None                    # Cylinder length [m]
+m_sc_initial = None         # Initial spacecraft mass [kg]
+m_shell_in_initial = None  # Old shell mass included in spacecraft mass [kg]
+m_caps_in_initial = None   # Old cap mass included in spacecraft mass [kg]
+m_system_in_initial = None # Old pressurisation mass included in total [kg]
+
+g = 9.81                    # Gravitational acceleration [m/s^2]
+n_z = None                  # Axial launch load factor [g]
+SF_buckling = None          # Buckling safety factor [-]
+SF_yield = None             # Yield safety factor [-]
+
+t_min = None                # Minimum allowed thickness [m]
+t_max = None                # Maximum allowed thickness [m]
+t_tol = 1e-9                # Thickness convergence tolerance [m]
+p_cases = [0, 5e5]          # Pressure difference [Pa]
+
+# Enter 0 for a mass that is not present in the relevant design.
+materials = {
+    "Al 2219-T851": {
+        "E": None,          # Young's modulus [Pa]
+        "nu": None,         # Poisson's ratio [-]
+        "Fty": None,        # Tensile yield strength [Pa]
+        "Fcy": None,        # Compressive yield strength [Pa]
+        "rho": None,        # Density [kg/m^3]
+        "t_initial": None,  # Initial thickness from 5.2 [m]
+        "m_caps": None,     # Total mass of both sized pressure caps [kg]
+        "m_system": None,   # Extra pressurisation hardware [kg]
+    },
+    "Ti-6Al-4V": {
+        "E": None,
+        "nu": None,
+        "Fty": None,
+        "Fcy": None,
+        "rho": None,
+        "t_initial": None,
+        "m_caps": None,
+        "m_system": None,
+    }
+}
+
+# ============================================================
+# 2. CALCULATE STRESSES AND MARGINS OF SAFETY
+# ============================================================
+def calculate(t, p, mat):
+    E = mat["E"]
+    nu = mat["nu"]
+    Fty = mat["Fty"]
+    Fcy = mat["Fcy"]
+    rho = mat["rho"]
+
+    # Cross-sectional properties
+    A = math.pi * ((R + t)**2 - R**2)
+    I = math.pi / 4 * ((R + t)**4 - R**4)
+
+    # Update spacecraft mass; remove old design before adding new design.
+    m_shell = rho * A * L
+    if p > 0:
+        m_caps = mat["m_caps"]
+        m_system = mat["m_system"]
+    else:
+        m_caps = 0
+        m_system = 0
+
+    m_structure = m_shell + m_caps + m_system
+    m_sc = (m_sc_initial - m_shell_in_initial - m_caps_in_initial
+            - m_system_in_initial + m_structure)
+
+    # Launch load and unfactored axial compressive stress
+    F_launch = m_sc * n_z * g
+    sigma_launch = F_launch / A
+
+    # Euler column buckling (Eq. 4.1, simply supported)
+    sigma_euler = math.pi**2 * E * I / (A * L**2)
+
+    # Minimum buckling coefficient (Eq. 4.4, continuous optimum)
+    C = 12 * L**4 * (1 - nu**2) / (math.pi**4 * R**2 * t**2)
+    lambda_opt = math.sqrt(C)
+    k = lambda_opt + C / lambda_opt
+
+    # Pressure parameter (Eq. 4.3) and shell buckling (Eq. 4.2)
+    Q = (p / E) * (R / t)**2
+    sigma_shell = (1.983 - 0.983 * math.exp(-23.14 * Q)) * k * (
+        math.pi**2 * E / (12 * (1 - nu**2))) * (t / L)**2
+
+    # Thin-wall pressure stresses, tension positive, compression negative
+    sigma_hoop = p * R / t
+    sigma_axial_pressure = p * R / (2 * t)
+    sigma_axial_net = sigma_axial_pressure - sigma_launch
+    sigma_vm = math.sqrt(sigma_hoop**2 + sigma_axial_net**2
+                         - sigma_hoop * sigma_axial_net)
+
+    # Use full launch compression in the buckling checks (conservative).
+    MS_Euler = sigma_euler / (SF_buckling * sigma_launch) - 1
+    MS_shell = sigma_shell / (SF_buckling * sigma_launch) - 1
+    MS_yield = min(Fty, Fcy) / (SF_yield * sigma_vm) - 1
+
+    margins = {
+        "Euler buckling": MS_Euler,
+        "Shell buckling": MS_shell,
+        "Combined yielding": MS_yield
+    }
+    if p > 0:
+        MS_pressure = Fty / (SF_yield * sigma_hoop) - 1
+        margins["Pressure-only hoop yielding"] = MS_pressure
+
+    # Store results for the optimisation and output.
+    return {
+        "t": t,
+        "m_shell": m_shell,
+        "m_caps": m_caps,
+        "m_system": m_system,
+        "m_structure": m_structure,
+        "m_sc": m_sc,
+        "F_launch": F_launch,
+        "sigma_launch": sigma_launch,
+        "sigma_euler": sigma_euler,
+        "sigma_shell": sigma_shell,
+        "sigma_hoop": sigma_hoop,
+        "sigma_vm": sigma_vm,
+        "lambda_opt": lambda_opt,
+        "k": k,
+        "Q": Q,
+        "margins": margins
+    }
+
+# ============================================================
+# 3. FIND MINIMUM PASSING THICKNESS
+# ============================================================
+def passes(result):
+    # The design passes only if every margin of safety is non-negative.
+    return min(result["margins"].values()) >= 0
+
+
+def optimise(p, mat):
+    low = t_min
+    high = t_max
+
+    if passes(calculate(low, p, mat)):
+        return calculate(low, p, mat)
+
+    if not passes(calculate(high, p, mat)):
+        return None
+
+    # Binary search: assumes passing designs remain passing as t increases.
+    while high - low > t_tol:
+        t = (low + high) / 2
+        result = calculate(t, p, mat)
+
+        if passes(result):
+            high = t       # Try a thinner shell.
+        else:
+            low = t        # A thicker shell is needed.
+
     return calculate(high, p, mat)
 
 # ============================================================
