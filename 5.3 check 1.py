@@ -12,7 +12,7 @@ SF = 1.5               # Safety factor [-]
 R = 0.265              # Inner radius [m]
 L = 1.345              # Shell length [m]
 t1 = 0.000565             # Shell thickness [m]
-
+t2 = 0.000226 
 # Material properties
 E_Al = 72.4e9          # Young's modulus aluminium [Pa]
 E_Ti = 113.8e9         # Young's modulus titanium [Pa]
@@ -26,41 +26,40 @@ F_design = SF * F_z
 # 3. CROSS-SECTIONAL PROPERTIES
 
 # Cross-sectional area [m^2]
-A = np.pi * ((R + t1)**2 - R**2)
-
+A_Al = np.pi * ((R + t1)**2 - R**2)
+A_Ti = np.pi * ((R + t2)**2 - R**2)
 # Second moment of area [m^4]
-I = (np.pi / 4) * ((R + t1)**4 - R**4)
-
+I_Al = (np.pi / 4) * ((R + t1)**4 - R**4)
+I_Ti = (np.pi / 4) * ((R + t2)**4 - R**4)
 
 # 4. APPLIED COMPRESSIVE STRESS
 
-sigma_applied = F_design / A
-
+sigma_applied_Al = F_design / A_Al
+sigma_applied_Ti = F_design / A_Ti
 # 5. CRITICAL EULER BUCKLING STRESS
 
 # Aluminium
-sigma_cr_Al = (np.pi**2 * E_Al * I) / (A * L**2)
+sigma_cr_Al = (np.pi**2 * E_Al * I_Al) / (A_Al * L**2)
 
 # Titanium
-sigma_cr_Ti = (np.pi**2 * E_Ti * I) / (A * L**2)
+sigma_cr_Ti = (np.pi**2 * E_Ti * I_Ti) / (A_Ti * L**2)
 
 # 6. MARGIN OF SAFETY
 
-MS_Al = sigma_cr_Al / sigma_applied - 1
-MS_Ti = sigma_cr_Ti / sigma_applied - 1
+MS_Al = sigma_cr_Al / sigma_applied_Al - 1
+MS_Ti = sigma_cr_Ti / sigma_applied_Ti - 1
 
 # 7. RESULTS
 
 print("EULER COLUMN BUCKLING CHECK")
 print("----------------------------")
 
-print(f"Shell thickness: {t1 * 1000:.3f} mm")
+print(f"Shell thickness Al: {t1 * 1000:.3f} mm")
+print(f"Shell thickness Ti: {t2 * 1000:.3f} mm")
 print(f"Axial force: {F_z:.2f} N")
 print(f"Design force: {F_design:.2f} N")
-print(f"Cross-sectional area: {A:.6e} m^2")
-print(f"Second moment of area: {I:.6e} m^4")
-print(f"Applied stress: {sigma_applied / 1e6:.2f} MPa")
-
+print(f"Applied stress: {sigma_applied_Al / 1e6:.2f} MPa")
+print(f"Applied stress: {sigma_applied_Ti / 1e6:.2f} MPa")
 print("\nALUMINIUM 2219-T851")
 print(f"Critical stress: {sigma_cr_Al / 1e6:.2f} MPa")
 print(f"Margin of safety: {MS_Al:.3f}")
