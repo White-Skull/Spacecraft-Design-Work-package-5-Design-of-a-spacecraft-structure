@@ -15,14 +15,15 @@ mass_2 = mass_closing
 for i in range(n_transverse):
     print(f"Total mass for floor {i}: {eval(f'mass_{i}'):.2f} kg")
 
-a = 9.80665*np.array([6.0],[1.8],[1.8])
+a = 9.80665*np.array([[6.0],[1.8],[1.8]])
+print(a)
 
 def computeLugForce(mass, acceleration, nlug, nhole):
     force = mass * acceleration
-    print(f"Total force: {force:.2f} N")
-    force_per_lug = force / (nlug*nhole)
-    return force_per_lug
+    force_per_fastener = force / (nlug*nhole)
+    return force_per_fastener
 
 for i in range(n_transverse):
-    force_per_lug = computeLugForce(eval(f'mass_{i}'), a, 8, 2)
+    force_per_fastener = computeLugForce(eval(f'mass_{i}'), a, 8, 2)
+    print(f"Force per fastener for floor {i}: {force_per_fastener} N")
 
