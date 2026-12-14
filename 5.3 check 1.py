@@ -12,7 +12,7 @@ SF = 1.5               # Safety factor [-]
 R = 0.265              # Inner radius [m]
 L = 1.345              # Shell length [m]
 t1 = 0.000565             # Shell thickness [m]
-t1 = 0.000226 
+t2 = 0.000226 
 # Material properties
 E_Al = 72.4e9          # Young's modulus aluminium [Pa]
 E_Ti = 113.8e9         # Young's modulus titanium [Pa]
@@ -46,8 +46,8 @@ sigma_cr_Ti = (np.pi**2 * E_Ti * I_Ti) / (A_Ti * L**2)
 
 # 6. MARGIN OF SAFETY
 
-MS_Al = sigma_cr_Al / sigma_applied - 1
-MS_Ti = sigma_cr_Ti / sigma_applied - 1
+MS_Al = sigma_cr_Al / sigma_applied_Al - 1
+MS_Ti = sigma_cr_Ti / sigma_applied_Ti - 1
 
 # 7. RESULTS
 
