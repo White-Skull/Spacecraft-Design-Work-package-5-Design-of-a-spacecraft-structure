@@ -1,7 +1,15 @@
 import numpy as np
 
-massPanel =
-massComponents =
-totalMass = massPanel + massComponents
+mass_closing = 100 # kg
+mass_side = 50 # kg
+mass_transverse = 75 # kg
+n_closing = 2 
+n_sides = 4
+n_transverse = 1
+mass_components = 50 # kg
+total_mass = mass_panel + mass_components
 
-a = 9.80665*np.array([6.5],[1.5],[1.5])
+print(f"Total mass: {total_mass} kg")
+
+a = 9.80665*np.array([6.5],[1.8],[1.8]) # m/s^2 z, x, y
+
