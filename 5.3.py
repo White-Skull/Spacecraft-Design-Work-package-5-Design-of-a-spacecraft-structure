@@ -3,15 +3,15 @@ import numpy as np
 # 1. INPUT PARAMETERS
 
 # Spacecraft properties
-m_sc = 1214.15          # Spacecraft mass [kg]
+m_sc = 1039.51          # Spacecraft mass [kg]
 g = 9.81                # Gravitational acceleration [m/s^2]
 a_z = 6.5 * g          # Axial launch acceleration [m/s^2]
 SF = 1.5               # Safety factor [-]
 
 # Shell geometry
-R = 0.275              # Inner radius [m]
-L = 1.875              # Shell length [m]
-t1 = 0.001             # Shell thickness [m]
+R = 0.265              # Inner radius [m]
+L = 1.345              # Shell length [m]
+t1 = 0.000565             # Shell thickness [m]
 
 # Material properties
 E_Al = 72.4e9          # Young's modulus aluminium [Pa]
