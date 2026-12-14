@@ -19,6 +19,10 @@ a = 9.80665*np.array([6.0],[1.8],[1.8])
 
 def computeLugForce(mass, acceleration, nlug, nhole):
     force = mass * acceleration
+    print(f"Total force: {force:.2f} N")
     force_per_lug = force / (nlug*nhole)
     return force_per_lug
+
+for i in range(n_transverse):
+    force_per_lug = computeLugForce(eval(f'mass_{i}'), a, 8, 2)
 
