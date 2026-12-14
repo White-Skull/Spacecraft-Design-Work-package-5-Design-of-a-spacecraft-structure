@@ -4,7 +4,7 @@ import math
 # WP5 - SECTION 5.3: LAUNCH LOADS AND SHELL BUCKLING
 # 1. INPUTS (fill in None values, using SI units)
 # ============================================================
-R = None                    # Inner radius [m]
+R = 0.265                    # Inner radius [m]
 L = None                    # Cylinder length [m]
 m_sc_initial = None         # Initial spacecraft mass [kg]
 m_shell_in_initial = None  # Old shell mass included in spacecraft mass [kg]
@@ -24,23 +24,23 @@ p_cases = [0, 5e5]          # Pressure difference [Pa]
 # Enter 0 for a mass that is not present in the relevant design.
 materials = {
     "Al 2219-T851": {
-        "E": None,          # Young's modulus [Pa]
-        "nu": None,         # Poisson's ratio [-]
-        "Fty": None,        # Tensile yield strength [Pa]
-        "Fcy": None,        # Compressive yield strength [Pa]
-        "rho": None,        # Density [kg/m^3]
-        "t_initial": None,  # Initial thickness from 5.2 [m]
-        "m_caps": None,     # Total mass of both sized pressure caps [kg]
+        "E": 72.4,          # Young's modulus [Pa]
+        "nu": 0.33,         # Poisson's ratio [-]
+        "Fty": 352,        # Tensile yield strength [Pa]
+        "Fcy": 352,        # Compressive yield strength [Pa]
+        "rho": 2840,        # Density [kg/m^3]
+        "t_initial": 0.000565,  # Initial thickness from 5.2 [m]
+        "m_caps": 0.71,     # Total mass of both sized pressure caps [kg]
         "m_system": None,   # Extra pressurisation hardware [kg]
     },
     "Ti-6Al-4V": {
-        "E": None,
-        "nu": None,
-        "Fty": None,
-        "Fcy": None,
-        "rho": None,
-        "t_initial": None,
-        "m_caps": None,
+        "E": 113.8,
+        "nu": 0.34,
+        "Fty": 880,
+        "Fcy": 880,
+        "rho": 4430,
+        "t_initial": 0.000226,
+        "m_caps": 0.44,
         "m_system": None,
     }
 }
