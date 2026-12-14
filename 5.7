@@ -11,5 +11,10 @@ total_mass = mass_panel + mass_components
 
 print(f"Total mass: {total_mass} kg")
 
-a = 9.80665*np.array([6.5],[1.8],[1.8]) # m/s^2 z, x, y
+a = 9.80665*np.array([6.0],[1.8],[1.8])
+
+def computeLugForce(mass, acceleration, nlug, nhole):
+    force = mass * acceleration
+    force_per_lug = force / (nlug*nhole)
+    return force_per_lug
 
