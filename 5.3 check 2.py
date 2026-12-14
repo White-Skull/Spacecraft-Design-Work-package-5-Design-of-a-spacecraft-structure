@@ -11,8 +11,8 @@ SF = 1.5              # Safety factor [-]
 # Shell geometry
 R = 0.275             # Inner radius [m]
 L = 1.345             # Shell length [m]
-t1 = 0.000565
-t2 = 0.000226            # Shell thickness [m]
+t1 = 0.000646
+t2 = 0.000515            # Shell thickness [m]
 
 # Material properties
 E_Al = 72.4e9         # Young's modulus aluminium [Pa]
@@ -122,7 +122,8 @@ MS_Ti_5 = sigma_cr_Ti_5 / sigma_applied_Ti - 1
 print("LOCAL SHELL BUCKLING CHECK")
 print("----------------------------")
 
-print(f"Shell thickness: {t1 * 1000:.3f} mm")
+print(f"Shell thickness Al: {t1 * 1000:.3f} mm")
+print(f"Shell thickness Ti: {t2 * 1000:.3f} mm")
 print(f"Axial force: {F_z:.2f} N")
 print(f"Design force: {F_design:.2f} N")
 print(f"Applied stress Al: {sigma_applied_Al / 1e6:.2f} MPa")
@@ -185,3 +186,16 @@ print("\nSTABILISING EFFECT OF INTERNAL PRESSURE")
 
 print(f"Aluminium improvement: {increase_Al:.2f}%")
 print(f"Titanium improvement: {increase_Ti:.2f}%")
+
+rho_Al = 2840        
+rho_Ti = 4430 
+t_cap_Al = 0.282e-3   
+t_cap_Ti = 0.113e-3 
+
+m_new_Al = rho_Al * np.pi * ((R + t1)**2 - R**2) * L + rho_Al * (4/3) * np.pi * ((R + t_cap_Al/2)**3 - R**3)
+m_new_Ti = rho_Ti * np.pi * ((R + t2)**2 - R**2) * L + rho_Ti * (4/3) * np.pi * ((R + t_cap_Ti/2)**3 - R**3)
+
+
+print("\nNEW THICKNESS AND MASS")
+print(f"Al: t = {t1*1000:.3f} mm, shell mass = {m_new_Al:.3f} kg")
+print(f"Ti: t = {t2*1000:.3f} mm, shell mass = {m_new_Ti:.3f} kg")
