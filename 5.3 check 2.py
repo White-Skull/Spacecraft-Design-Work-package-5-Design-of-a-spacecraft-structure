@@ -11,7 +11,8 @@ SF = 1.5              # Safety factor [-]
 # Shell geometry
 R = 0.275             # Inner radius [m]
 L = 1.345             # Shell length [m]
-t1 = 0.000565            # Shell thickness [m]
+t1 = 0.000565
+t2 = 0.000226            # Shell thickness [m]
 
 # Material properties
 E_Al = 72.4e9         # Young's modulus aluminium [Pa]
@@ -33,12 +34,15 @@ F_design = SF * F_z
 
 # 3. CROSS-SECTIONAL AREA
 
-A = np.pi * ((R + t1)**2 - R**2)
+A_Al = np.pi * ((R + t1)**2 - R**2)
+A_Ti = np.pi * ((R + t2)**2 - R**2)
+
 
 
 # 4. APPLIED COMPRESSIVE STRESS
 
-sigma_applied = F_design / A
+sigma_applied_Al = F_design / A_Al
+sigma_applied_Ti = F_design / A_Ti
 
 
 # 5. BUCKLING COEFFICIENT (Equation 4.4)
@@ -51,7 +55,7 @@ lambda_Al = np.sqrt(C_Al)
 k_Al = lambda_Al + C_Al / lambda_Al
 
 # Titanium
-C_Ti = (12 * L**4 * (1 - nu_Ti**2)) / (np.pi**4 * R**2 * t1**2)
+C_Ti = (12 * L**4 * (1 - nu_Ti**2)) / (np.pi**4 * R**2 * t2**2)
 
 lambda_Ti = np.sqrt(C_Ti)
 
@@ -65,8 +69,8 @@ Q_Al_0 = (p_0 / E_Al) * (R / t1)**2
 Q_Al_5 = (p_5 / E_Al) * (R / t1)**2
 
 # Titanium
-Q_Ti_0 = (p_0 / E_Ti) * (R / t1)**2
-Q_Ti_5 = (p_5 / E_Ti) * (R / t1)**2
+Q_Ti_0 = (p_0 / E_Ti) * (R / t2)**2
+Q_Ti_5 = (p_5 / E_Ti) * (R / t2)**2
 
 
 # 7. CRITICAL SHELL BUCKLING STRESS (Equation 4.2)
@@ -92,7 +96,7 @@ sigma_cr_Ti_0 = (
     (1.983 - 0.983 * np.exp(-23.14 * Q_Ti_0))
     * k_Ti
     * (np.pi**2 * E_Ti / (12 * (1 - nu_Ti**2)))
-    * (t1 / L)**2
+    * (t2 / L)**2
 )
 
 # Titanium - 5 bar
@@ -100,17 +104,17 @@ sigma_cr_Ti_5 = (
     (1.983 - 0.983 * np.exp(-23.14 * Q_Ti_5))
     * k_Ti
     * (np.pi**2 * E_Ti / (12 * (1 - nu_Ti**2)))
-    * (t1 / L)**2
+    * (t2 / L)**2
 )
 
 
 # 8. MARGINS OF SAFETY
 
-MS_Al_0 = sigma_cr_Al_0 / sigma_applied - 1
-MS_Al_5 = sigma_cr_Al_5 / sigma_applied - 1
+MS_Al_0 = sigma_cr_Al_0 / sigma_applied_Al - 1
+MS_Al_5 = sigma_cr_Al_5 / sigma_applied_Al - 1
 
-MS_Ti_0 = sigma_cr_Ti_0 / sigma_applied - 1
-MS_Ti_5 = sigma_cr_Ti_5 / sigma_applied - 1
+MS_Ti_0 = sigma_cr_Ti_0 / sigma_applied_Ti - 1
+MS_Ti_5 = sigma_cr_Ti_5 / sigma_applied_Ti - 1
 
 
 # 9. RESULTS
@@ -121,8 +125,8 @@ print("----------------------------")
 print(f"Shell thickness: {t1 * 1000:.3f} mm")
 print(f"Axial force: {F_z:.2f} N")
 print(f"Design force: {F_design:.2f} N")
-print(f"Applied stress: {sigma_applied / 1e6:.2f} MPa")
-
+print(f"Applied stress Al: {sigma_applied_Al / 1e6:.2f} MPa")
+print(f"Applied stress Ti: {sigma_applied_Ti / 1e6:.2f} MPa")
 
 print("\nALUMINIUM 2219-T851")
 
