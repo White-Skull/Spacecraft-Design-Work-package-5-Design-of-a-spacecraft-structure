@@ -12,8 +12,8 @@ mass_components_2 = 0 # kg
 mass_0 = mass_side * n_sides/n_transverse + mass_components_0
 mass_1 = mass_side * n_sides/n_transverse + mass_components_1
 mass_2 = mass_closing   
-
-print(f"Total mass: {total_mass} kg")
+for i in range(n_transverse):
+    print(f"Total mass for floor {i}: {eval(f'mass_{i}'):.2f} kg")
 
 a = 9.80665*np.array([6.0],[1.8],[1.8])
 
