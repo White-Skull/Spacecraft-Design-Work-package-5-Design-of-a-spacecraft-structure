@@ -3,12 +3,15 @@ import numpy as np
 mass_closing = 4.49827695 # kg
 mass_side = 5.622846188 # kg
 mass_transverse = 4.023293002 # kg
-n_closing = 2
 n_sides = 4
-n_transverse = 1
-mass_components = 50 # kg
+n_transverse = 3
+mass_components_0 = 109.2192 # kg
+mass_components_1 = 29.7898 # kg
+mass_components_2 = 0 # kg
 
-total_mass = mass_transverse + n_closing * mass_closing + n_sides * mass_side + mass_components
+mass_0 = mass_side * n_sides/n_transverse + mass_components_0
+mass_1 = mass_side * n_sides/n_transverse + mass_components_1
+mass_2 = mass_closing   
 
 print(f"Total mass: {total_mass} kg")
 
