@@ -6,7 +6,7 @@ import math
 # ============================================================
 R = 0.265                    # Inner radius [m]
 L = None                    # Cylinder length [m]
-m_sc_initial = None         # Initial spacecraft mass [kg]
+m_sc_initial = 1039.51         # Initial spacecraft mass [kg]
 m_shell_in_initial = None  # Old shell mass included in spacecraft mass [kg]
 m_caps_in_initial = None   # Old cap mass included in spacecraft mass [kg]
 m_system_in_initial = None # Old pressurisation mass included in total [kg]
