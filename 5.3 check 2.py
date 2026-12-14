@@ -9,7 +9,7 @@ a_z = 6.5 * g         # Axial launch acceleration [m/s^2]
 SF = 1.5              # Safety factor [-]
 
 # Shell geometry
-R = 0.275             # Inner radius [m]
+R = 0.265             # Inner radius [m]
 L = 1.345             # Shell length [m]
 t1 = 0.000646
 t2 = 0.000515            # Shell thickness [m]
@@ -192,8 +192,8 @@ rho_Ti = 4430
 t_cap_Al = 0.282e-3   
 t_cap_Ti = 0.113e-3 
 
-m_new_Al = rho_Al * np.pi * ((R + t1)**2 - R**2) * L + rho_Al * (4/3) * np.pi * ((R + t_cap_Al/2)**3 - R**3)
-m_new_Ti = rho_Ti * np.pi * ((R + t2)**2 - R**2) * L + rho_Ti * (4/3) * np.pi * ((R + t_cap_Ti/2)**3 - R**3)
+m_new_Al = rho_Al * np.pi * ((R + t1)**2 - R**2) * L + rho_Al * (4/3) * np.pi * ((R + t_cap_Al)**3 - R**3)
+m_new_Ti = rho_Ti * np.pi * ((R + t2)**2 - R**2) * L + rho_Ti * (4/3) * np.pi * ((R + t_cap_Ti)**3 - R**3)
 
 
 print("\nNEW THICKNESS AND MASS")
