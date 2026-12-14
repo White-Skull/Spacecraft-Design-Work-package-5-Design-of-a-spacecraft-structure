@@ -33,13 +33,15 @@ def computeLugForce(mass, acceleration, n_attachements, n_holes):
     force_per_fastener = force / (n_attachements*n_holes) # force per fastener
     return force_per_fastener
 
+# forces on fasteners of attachments between transverse panels and main cylindrical shell
+mass_connection = mass_side * n_sides/n_transverse
+force_per_connection_fastener = computeLugForce(mass_connection, a, 8, 3)
+print(f"Force per fastener for connecting attachments: {force_per_connection_fastener} N")
+
+# forces on fasteners of attachments between closing and transverse panels
 for i in range(n_transverse):
     force_per_fastener = computeLugForce(eval(f'mass_{i}'), a, 8, 2)
     print(f"Force per fastener for floor {i}: {force_per_fastener} N")
 
-mass_connection = mass_side * n_sides/n_transverse
 
-for i in range(n_transverse):
-    force_per_connection_fastener = computeLugForce(mass_connection, a, 8, 3)
-    print(f"Force per fastener for connecting attachments: {force_per_connection_fastener} N")
 
