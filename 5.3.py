@@ -3,7 +3,7 @@ import numpy as np
 # 1. INPUT PARAMETERS
 
 # Spacecraft properties
-m_sc = 1039.51          # Spacecraft mass [kg]
+m_sc = 1214.15          # Spacecraft mass [kg]
 g = 9.81                # Gravitational acceleration [m/s^2]
 a_z = 6.5 * g          # Axial launch acceleration [m/s^2]
 SF = 1.5               # Safety factor [-]
