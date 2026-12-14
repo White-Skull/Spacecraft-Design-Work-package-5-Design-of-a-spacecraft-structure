@@ -1,29 +1,45 @@
 import numpy as np
 
+# launch acceleration in 
+a = 9.80665*np.array([[6.0],[1.8],[1.8]]) # m/s^2
+print(a)
+
+# mass of the sandwich panels
 mass_closing = 4.49827695 # kg
 mass_side = 5.622846188 # kg
 mass_transverse = 4.023293002 # kg
+
+# panels configuration
 n_sides = 4
 n_transverse = 3
+
+# mass of all internal components in each floor
 mass_components_0 = 109.2192 # kg
 mass_components_1 = 29.7898 # kg
 mass_components_2 = 0 # kg
 
-mass_0 = mass_side * n_sides/n_transverse + mass_components_0
-mass_1 = mass_side * n_sides/n_transverse + mass_components_1
-mass_2 = mass_closing   
+# mass computation for each floor
+mass_0 = mass_side * n_sides/n_transverse + mass_components_0 + mass_closing
+mass_1 = mass_side * n_sides/n_transverse + mass_components_1 + mass_transverse     
+mass_2 = mass_closing
+
 for i in range(n_transverse):
     print(f"Total mass for floor {i}: {eval(f'mass_{i}'):.2f} kg")
 
-a = 9.80665*np.array([[6.0],[1.8],[1.8]])
-print(a)
 
-def computeLugForce(mass, acceleration, nlug, nhole):
-    force = mass * acceleration
-    force_per_fastener = force / (nlug*nhole)
+
+def computeLugForce(mass, acceleration, n_attachements, n_holes):
+    force = mass * acceleration # force of a point mass representing the floor
+    force_per_fastener = force / (n_attachements*n_holes) # force per fastener
     return force_per_fastener
 
 for i in range(n_transverse):
     force_per_fastener = computeLugForce(eval(f'mass_{i}'), a, 8, 2)
     print(f"Force per fastener for floor {i}: {force_per_fastener} N")
+
+mass_connection = mass_side * n_sides/n_transverse
+
+for i in range(n_transverse):
+    force_per_connection_fastener = computeLugForce(mass_connection, a, 8, 2)
+    print(f"Force per fastener for connecting attachments: {force_per_connection_fastener} N")
 
