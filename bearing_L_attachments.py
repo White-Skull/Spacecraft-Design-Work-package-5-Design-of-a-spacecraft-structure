@@ -38,7 +38,6 @@ class Bearing:
     def __init__(
         self,
         diameter,
-        n_f,
         t,
         sigma_br,
         material="metal",
@@ -52,11 +51,6 @@ class Bearing:
 
         # assuming all fasteners will have the same diameter we only neeed to store one value here
         self.diameter = diameter
-        self.n_f = n_f
-
-        # Add a check for the number of fasteners. In this design we need more than the default 4 (one at each corner) & we want n_f to be even
-        if self.n_f < 4 or self.n_f % 2 != 0:
-            raise ValueError("Number of fasteners must be even and >= 4")
 
         # Define the safety factor and the bearing stress
         self.sigma_plate, self.sf = sigma_br, safety_factor
