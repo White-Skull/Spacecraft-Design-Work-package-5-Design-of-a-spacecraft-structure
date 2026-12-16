@@ -94,11 +94,7 @@ class Bearing:
         thicknesses_horizontal_plate_shell_transverse = 1.15 * np.array(self.t_h_plate_st)
 
         return thicknesses_vertical_plate_closing_transverse, thicknesses_horizontal_plate_closing_transverse, thickness_vertical_plate_shell_transverse, thicknesses_horizontal_plate_shell_transverse
-    
-    def wall_bearing_check(self, sigma_allow_wall, sigma_allow_shell):
-        '''We hereby write a code to ensure the shell and the panels (closing and transverse do not fail)'''
-        pass
-        
+
 
    
 b = Bearing(0.004, 352e6)
