@@ -96,9 +96,6 @@ class Bearing:
         return thicknesses_vertical_plate_closing_transverse, thicknesses_horizontal_plate_closing_transverse, thickness_vertical_plate_shell_transverse, thicknesses_horizontal_plate_shell_transverse
 
 
-   
-b = Bearing(0.004, 352e6)
-
 b = Bearing(0.004, 352e6)
 b.get_bearing_forces_closing_transverse()
 b.get_bearing_forces_shell_transverse()
