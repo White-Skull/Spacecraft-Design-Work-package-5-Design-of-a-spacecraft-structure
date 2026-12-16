@@ -43,16 +43,26 @@ for i in range(n_transverse):
     force_per_fastener = computeLugForce(eval(f'mass_{i}'), a, 8, 2)
     print(f"Force per fastener for floor {i}: {force_per_fastener} N")
 
+    # pull-through check
+    outer_diameter = np.arange(5, 21, 0.5) # mm
+    print(f'Outer diameters analyzed for floor {i}: {outer_diameter} mm')
+    inner_diameter = 5 # mm
+    normal_stress = force_per_fastener / (np.pi * ((outer_diameter-inner_diameter/2)**2)) # MPa
+    print(f"Normal stress on fasteners of floor {i}: {normal_stress} MPa")
+
+    passed_pull_through_crushing = np.where(normal_stress < 50, True, False) # MPa
+
+    t_cyl = 0.646   # mm , main cylindrical shell wall thickness
+    t_panels = 15.7922 # mm, sandwich panels wall thickness
+
+    shear_stress = force_per_fastener / (t_cyl * np.pi * (outer_diameter-inner_diameter/2)) # MPa
 
 
-# pull-through check
-outer_diameter = np.arange(5, 21, 0.5) # mm
-inner_diameter = 5 # mm
-normal_stress = force_per_fastener / (np.pi * ((outer_diameter-inner_diameter/2)**2)) # MPa
 
 
 
-print(f"Normal stress on fasteners: {normal_stress} MPa")
+
+
 
 
 
