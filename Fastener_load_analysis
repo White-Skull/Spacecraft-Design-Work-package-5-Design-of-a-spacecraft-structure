@@ -65,9 +65,11 @@ for i in range(n_transverse):
 
     t_cyl = 0.646   # mm , main cylindrical shell wall thickness
     t_panels = 15.7922 # mm, sandwich panels wall thickness
+    t_back_up = np.arange(5, 35, 0.5) # mm, back-up plate thickness
 
     shear_stress_cyl = force_per_fastener / (t_cyl * np.pi * (inner_diameter/2)) # MPa
     shear_stress_panels = force_per_fastener / (t_panels * np.pi * (inner_diameter/2)) # MPa
+    shear_stress_back_up = force_per_fastener / (t_back_up * np.pi * (inner_diameter/2)) # MPa
 
 
 
