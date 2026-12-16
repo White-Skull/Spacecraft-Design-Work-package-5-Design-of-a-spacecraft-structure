@@ -86,12 +86,12 @@ class Bearing:
 
     def report_initial_thicknesses(self):
         '''Here we report the initial thicknesses of the back-up plates of the L attachments before the iterations begin.
-        We also include a safety factor of 1.15 (15%). '''
+        We also include a safety factor of 1.5 (50%). '''
 
-        thicknesses_vertical_plate_closing_transverse = 1.15 * np.array(self.thicknesses_vertical_plate_ct)
-        thicknesses_horizontal_plate_closing_transverse = 1.15 * np.array(self.thicknesses_horizontal_plate_ct)
-        thickness_vertical_plate_shell_transverse = 1.15 * np.array(self.t_v_plate_st)
-        thicknesses_horizontal_plate_shell_transverse = 1.15 * np.array(self.t_h_plate_st)
+        thicknesses_vertical_plate_closing_transverse = 1.5 * np.array(self.thicknesses_vertical_plate_ct)
+        thicknesses_horizontal_plate_closing_transverse = 1.5 * np.array(self.thicknesses_horizontal_plate_ct)
+        thickness_vertical_plate_shell_transverse = 1.5 * np.array(self.t_v_plate_st)
+        thicknesses_horizontal_plate_shell_transverse = 1.5 * np.array(self.t_h_plate_st)
 
         return thicknesses_vertical_plate_closing_transverse, thicknesses_horizontal_plate_closing_transverse, thickness_vertical_plate_shell_transverse, thicknesses_horizontal_plate_shell_transverse
     
