@@ -40,18 +40,27 @@ for i in range(n_transverse):
     print(f"Total mass for floor {i}: {eval(f'mass_{i}'):.2f} kg")
 
 # material definitions
-# yield strengths in MPa. Panel and attachment entries are PLACEHOLDERS
+# yield strengths in MPa
 materials = {
     "cylinder":   {"name": "Al 2219-T851", "sigma_yield": 352},
-    "panel":      {"name": "Al 2024-T3",   "sigma_yield": 345},
+    "panel":      {"name": "CFRP face sheet",
+                   "sigma_bearing": 450,   # MPa, PLACEHOLDER
+                   "tau_ult": 60,          # MPa, PLACEHOLDER
+                   "sigma_core": 2.0},     # MPa, Nomex flatwise compression, verify
     "attachment": {"name": "Al 7075-T6",   "sigma_yield": 503},
 }
 
 safety_factor = 1.5
 
 for m in materials.values():
-    m["sigma_allow"] = m["sigma_yield"] / safety_factor
-    m["shear_allow"] = m["sigma_yield"] / np.sqrt(3) / safety_factor
+    if "sigma_yield" in m:      # metals
+        m["sigma_allow"] = m["sigma_yield"] / safety_factor
+        m["shear_allow"] = m["sigma_yield"] / np.sqrt(3) / safety_factor
+        m["crush_allow"] = m["sigma_allow"]
+    else:                       # sandwich panel
+        m["sigma_allow"] = m["sigma_bearing"] / safety_factor
+        m["shear_allow"] = m["tau_ult"] / safety_factor
+        m["crush_allow"] = m["sigma_core"] / safety_factor
 
 
 def computeLugForce(mass, acceleration, n_attachements, n_holes):
@@ -72,29 +81,29 @@ for i in range(n_transverse):
     force_per_fastener_closing_transverse.append(force_per_fastener.flatten())
 
     # pull-through check
-    inner_diameter = 5 # mm
-    outer_diameter = np.arange(inner_diameter+0.5, 21, 0.5) # mm
-    t_cyl, t_panels = 0.646, 15.7922   # mm , main cylindrical shell and panels wall thickness
+    t_cyl, t_panels = 0.646, 0.7922   # mm , main cylindrical shell and face sheets of panels wall thickness
     t_back_up = np.arange(1, 35, 0.5) # mm, back-up plate thickness
-    print(f'Outer diameters analyzed for floor {i}: {outer_diameter[0]} -- {outer_diameter[-1]} mm')
 
     F = np.abs(force_per_fastener.flatten())
     F_axial = F.max()                             # worst axial case
     F_inplane = np.sqrt(np.sum(F**2) - F**2).max()  # worst in-plane case
 
-    # crushing under the fastener head check
-    area = np.pi/4 * (outer_diameter**2 - inner_diameter**2)
+    for inner_diameter in [3, 4, 5, 6, 8]: # mm
+        outer_diameter = np.arange(inner_diameter+0.5, 40, 0.5) # mm
 
-    for part, t in [("cylinder", t_cyl), ("panel", t_panels), ("attachment", t_back_up)]:
-        mat = materials[part]
-        crush_ok = F_axial / area < mat["sigma_allow"]
-        tau = F_axial / (np.pi * outer_diameter.min() * t)
-        sigma_br = F_inplane / (inner_diameter * t)
+        # crushing under the fastener head check
+        area = np.pi/4 * (outer_diameter**2 - inner_diameter**2)
 
-        print(f"Floor {i}, {part} ({mat['name']}): "
-              f"min D_o = {outer_diameter[crush_ok].min()} mm, "
-              f"pull-through OK: {np.all(tau < mat['shear_allow'])}, "
-              f"bearing OK: {np.all(sigma_br < mat['sigma_allow'])}")
+        for part, t in [("cylinder", t_cyl), ("panel", t_panels), ("attachment", t_back_up)]:
+            mat = materials[part]
+            crush_ok = F_axial / area < mat["crush_allow"]
+            tau = F_axial / (np.pi * outer_diameter.min() * t)
+            sigma_br = F_inplane / (inner_diameter * t)
+
+            print(f"Floor {i}, d = {inner_diameter} mm, {part} ({mat['name']}): "
+                  f"min D_o = {outer_diameter[crush_ok].min()} mm, "
+                  f"pull-through OK: {np.all(tau < mat['shear_allow'])}, "
+                  f"bearing OK: {np.all(sigma_br < mat['sigma_allow'])}")
 
 
 print(f"The forces on each fastener for the connection between the transverse panels and cylindrical shell:")
@@ -103,5 +112,50 @@ for i, force in enumerate(force_per_fastener_closing_transverse):
 print(f"Force per fastener for connecting attachments between closing and transverse panels: {force_per_connection_fastener} N")
 
 
+# ---------------- minimum weight optimisation ----------------
+rho_fastener, sigma_fastener = 4430e-9, 880    # kg/mm^3, MPa (Ti-6Al-4V, ASSUMED)
+rho_plate = 2810e-9                            # kg/mm^3 (Al 7075-T6)
+n_fasteners = 8*2*n_transverse
 
+F_all = np.abs(np.array(force_per_fastener_closing_transverse))
+F_axial = F_all.max()
+F_inplane = np.sqrt(np.sum(F_all**2, axis=1, keepdims=True) - F_all**2).max()
+thin_parts = [("cylinder", 0.646), ("panel", 0.7922)]
+
+best = None
+for d in [3, 4, 5, 6, 8]:
+    # fastener strength and bearing in the thin walls
+    A_s = 0.75*np.pi/4*d**2                    # tensile stress area
+    if np.sqrt((F_axial/A_s)**2 + 3*(F_inplane/A_s)**2) > sigma_fastener/safety_factor:
+        continue
+    if any(F_inplane/(d*t) >= materials[p]["sigma_allow"] for p, t in thin_parts):
+        continue
+
+    # smallest head diameter passing crushing and pull-through
+    for D_o in np.arange(d+0.5, 40, 0.5):
+        area = np.pi/4*(D_o**2 - d**2)
+        if (all(F_axial/area < m["crush_allow"] for m in materials.values()) and
+            all(F_axial/(np.pi*D_o*t) < materials[p]["shear_allow"] for p, t in thin_parts)):
+            break
+    else:
+        continue
+
+    # thinnest back-up plate
+    att = materials["attachment"]
+    for t_b in np.arange(1, 35, 0.5):
+        if F_inplane/(d*t_b) < att["sigma_allow"] and F_axial/(np.pi*D_o*t_b) < att["shear_allow"]:
+            break
+
+    t_w = max(0.8, (D_o - d)/10)               # head thickness, ASSUMED
+    grip = 15.7922 + 0.646 + t_b + 2*t_w
+    V_bolt = np.pi/4*d**2*grip + np.pi/4*(1.7*d)**2*1.5*d   # shank + head and nut
+    V_washers = 2*area*t_w
+    V_plate = (max(3*d, D_o)**2 - np.pi/4*d**2)*t_b
+    mass = n_fasteners*(rho_fastener*(V_bolt + V_washers) + rho_plate*V_plate)
+
+    if best is None or mass < best[0]:
+        best = (mass, d, D_o, t_b)
+
+mass, d, D_o, t_b = best
+print(f"Minimum weight: d = {d} mm, D_o = {D_o} mm, t_back_up = {t_b} mm, total = {mass:.3f} kg")
 
