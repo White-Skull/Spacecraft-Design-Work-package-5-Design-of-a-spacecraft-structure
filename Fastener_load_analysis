@@ -10,6 +10,7 @@ ASSUMPTIONS
 """
 
 import numpy as np
+import warnings
 
 # launch acceleration in 
 a = 9.80665*np.array([[1.8],[1.8],[6.0]]) # m/s^2  # x, y, z
@@ -49,10 +50,13 @@ mass_connection = mass_side/n_transverse
 force_per_connection_fastener = computeLugForce(mass_connection, a, 3, 2)
 print(f"Force per fastener for connecting attachments: {force_per_connection_fastener} N")
 
+force_per_fastener_closing_transverse = []
+
 # forces on fasteners of attachments between transverse panels and main cylindrical shell
 for i in range(n_transverse):
     force_per_fastener = computeLugForce(eval(f'mass_{i}'), a, 8, 2)
     print(f"Force per fastener for floor {i}: {force_per_fastener} N")
+    force_per_fastener_closing_transverse.append(force_per_fastener.flatten())
 
     # pull-through check
     outer_diameter = np.arange(5, 21, 0.5) # mm
@@ -71,11 +75,9 @@ for i in range(n_transverse):
     shear_stress_panels = force_per_fastener / (t_panels * np.pi * (inner_diameter/2)) # MPa
     shear_stress_back_up = force_per_fastener / (t_back_up * np.pi * (inner_diameter/2)) # MPa
 
-
-
-
-
-
+print(f"The forces on each fastener for the connection between the transverse panels and cylindrical shell:")
+for i, force in enumerate(force_per_fastener_closing_transverse):
+    print(f"Forces (x, y, z) on fastener for floor {i}: {force} N")
 
 
 
