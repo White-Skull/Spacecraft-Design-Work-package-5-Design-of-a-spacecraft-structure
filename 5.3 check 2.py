@@ -9,8 +9,8 @@ a_z = 6.5 * g         # Axial launch acceleration [m/s^2]
 SF = 1.5              # Safety factor [-]
 
 # Shell geometry
-R = 0.265             # Inner radius [m]
-L = 1.345             # Shell length [m]
+R = 0.275             # Inner radius [m]
+L = 1.325             # Shell length [m]
 t1 = 0.000646
 t2 = 0.000515            # Shell thickness [m]
 
