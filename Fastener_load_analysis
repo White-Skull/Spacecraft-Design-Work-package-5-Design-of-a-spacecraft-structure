@@ -142,7 +142,7 @@ for d in [3, 4, 5, 6, 8]:
 
     # thinnest back-up plate
     att = materials["attachment"]
-    for t_b in np.arange(1, 35, 0.5):
+    for t_b in np.arange(0.1, 35, 0.0001):
         if F_inplane/(d*t_b) < att["sigma_allow"] and F_axial/(np.pi*D_o*t_b) < att["shear_allow"]:
             break
 
