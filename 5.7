@@ -1,3 +1,14 @@
+"""
+AE2111-I WP5 - Task 5.5: Design of the attachments
+===========================================
+  Z = launch-vehicle axis (up +)
+  Y = lateral.  The attachment's axial direction is y.
+  (x); the remaining axis is the in-plane transverse direction.
+
+ASSUMPTIONS
+  A1  
+"""
+
 import numpy as np
 
 # launch acceleration in 
@@ -55,7 +66,8 @@ for i in range(n_transverse):
     t_cyl = 0.646   # mm , main cylindrical shell wall thickness
     t_panels = 15.7922 # mm, sandwich panels wall thickness
 
-    shear_stress = force_per_fastener / (t_cyl * np.pi * (outer_diameter-inner_diameter/2)) # MPa
+    shear_stress_cyl = force_per_fastener / (t_cyl * np.pi * (inner_diameter/2)) # MPa
+    shear_stress_panels = force_per_fastener / (t_panels * np.pi * (inner_diameter/2)) # MPa
 
 
 
