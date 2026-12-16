@@ -6,7 +6,9 @@ AE2111-I WP5 - Task 5.5: Design of the attachments
   (x); the remaining axis is the in-plane transverse direction.
 
 ASSUMPTIONS
-  A1  
+  A1  All fasteners are assumed to have the same diameter and material.
+  A2  The fasteners are assumed to be symmetrically arranged wrt the attachment's symmetry planes per face.
+  A3  
 """
 
 import numpy as np
@@ -72,8 +74,11 @@ for i in range(n_transverse):
     t_back_up = np.arange(5, 35, 0.5) # mm, back-up plate thickness
 
     shear_stress_cyl = force_per_fastener / (t_cyl * np.pi * (inner_diameter/2)) # MPa
+    print(f"Shear stress on cylindrical shell for floor {i}: {shear_stress_cyl} MPa")
     shear_stress_panels = force_per_fastener / (t_panels * np.pi * (inner_diameter/2)) # MPa
+    print(f"Shear stress on sandwich panels for floor {i}: {shear_stress_panels} MPa")
     shear_stress_back_up = force_per_fastener / (t_back_up * np.pi * (inner_diameter/2)) # MPa
+    print(f"Shear stress on back-up plate for floor {i}: {shear_stress_back_up} MPa")
 
 print(f"The forces on each fastener for the connection between the transverse panels and cylindrical shell:")
 for i, force in enumerate(force_per_fastener_closing_transverse):
