@@ -67,15 +67,15 @@ class Bearing:
     def get_bearing_forces_closing_transverse(self):
         F = force_per_fastener_closing_transverse_array      
 
-        self.vertical_loads_ct = np.hypot(F[:, 0], F[:, 2])    
-        self.horizontal_loads_ct = np.hypot(F[:, 0], F[:, 1])  
+        self.vertical_plate_loads_ct = np.hypot(F[:, 0], F[:, 2])    
+        self.horizontal_plate_loads_ct = np.hypot(F[:, 0], F[:, 1])  
 
         denom = self.diameter * self.sigma_plate
         self.thicknesses_vertical_plate_ct = self.vertical_loads_ct / denom
         self.thicknesses_horizontal_plate_ct = self.horizontal_loads_ct / denom
 
     def get_bearing_forces_shell_transverse(self):
-        F = force_per_connection_fastener.flatten()          
+        F = force_per_connection_fastener.flatten()   #make it a 1D array        
 
         self.vertical_load_st = np.hypot(F[0], F[2])
         self.horizontal_load_st = np.hypot(F[0], F[1])
@@ -94,7 +94,7 @@ class Bearing:
         thicknesses_horizontal_plate_shell_transverse = 1.15 * np.array(self.t_h_plate_st)
 
         return thicknesses_vertical_plate_closing_transverse, thicknesses_horizontal_plate_closing_transverse, thickness_vertical_plate_shell_transverse, thicknesses_horizontal_plate_shell_transverse
-
+    
 
 b = Bearing(0.004, 352e6)
 b.get_bearing_forces_closing_transverse()
