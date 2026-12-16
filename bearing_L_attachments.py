@@ -73,30 +73,37 @@ class Bearing:
 
 
     # Now we will assume symmetry and thus cg will always lie in the middle between the fasteners. So My will be zero
-    def get_bearing_forces(self, plane:str):
-        '''here we will need to split between the horizontal and vertical plane'''
-        #we will also need to get the force per floor
+    def get_bearing_forces_closing_transverse(self, plane:str):
+        '''here we will need to split between the horizontal and vertical plane,
+        we will also need to get the force per floor. We get the forces for the attachments between the transverse
+        and closing panels. Note that due to symmetry the inplane moment to be considered will be zero.'''
+        
+        #Start with the forces between the closing panel and the transverse panel. We will start from floor 0 and move to floor 2 (the top transverse panel).
         for i in range(n_transverse):
             if plane == "vertical":
-                f_inplane_x = force_per_fastener_closing_transverse_array[0, 1] 
+                f_inplane_x = force_per_fastener_closing_transverse_array[i, 0] 
                 f_inplane_y = 0 
+                f_inplane_z = force_per_fastener_closing_transverse_array[i, 2]
+
+            if plane == "horizontal":
+                f_inplane_x = force_per_fastener_closing_transverse_array[i, 0]
+                f_inplane_y = force_per_fastener_closing_transverse_array[i, 1]
                 f_inplane_z = 0
 
-        force_x_z[0, :] = f_inplane_x
-        force_x_z[2, :] = f_inplane_z
+    def get_bearing_forces_shell_transverse(self, plane:str):
+        '''here no loop is needed as the force is the same'''
+        if plane == "vertical":
+            f_inplane_x = force_per_connection_fastener[0]
+            f_inplane_y = 0
+            f_inplane_z = force_per_connection_fastener[2]
+            pass
 
-        total_forces = f_inplane_my + force_x_z
-
-        self.final_forces = np.zeros(self.n_f)
-        for i in range(self.n_f):
-            self.final_forces[i] = np.sqrt(
-                total_forces[0][i] ** 2
-                + total_forces[1][i] ** 2
-                + total_forces[2][i] ** 2
-            )
-
-        return self.final_forces, f_cg, f_inplane_x, f_inplane_z, f_inplane_my
-
+        if plane =="horizontal":
+            f_inplane_x = force_per_connection_fastener[0]
+            f_inplane_y = force_per_connection_fastener[1]
+            f_inplane_z = 0
+            
+                        
     # Solving 4.7
     def calculate_bearing_stress(self):
         self.bearing_stress = self.final_forces / (self.fastener_diameters * self.t)
