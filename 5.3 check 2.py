@@ -189,8 +189,8 @@ print(f"Titanium improvement: {increase_Ti:.2f}%")
 
 rho_Al = 2840        
 rho_Ti = 4430 
-t_cap_Al = 0.282e-3   
-t_cap_Ti = 0.113e-3 
+t_cap_Al = 0.293e-3   
+t_cap_Ti = 0.117e-3 
 
 m_new_Al = rho_Al * np.pi * ((R + t1)**2 - R**2) * L + rho_Al * (4/3) * np.pi * ((R + t_cap_Al)**3 - R**3)
 m_new_Ti = rho_Ti * np.pi * ((R + t2)**2 - R**2) * L + rho_Ti * (4/3) * np.pi * ((R + t_cap_Ti)**3 - R**3)
