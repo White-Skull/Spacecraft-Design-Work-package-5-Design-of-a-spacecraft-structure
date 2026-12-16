@@ -1,7 +1,7 @@
 import numpy as np
 
 # launch acceleration in 
-a = 9.80665*np.array([[1.8.],[1.8],[6.0]]) # m/s^2  # x, y, z
+a = 9.80665*np.array([[1.8],[1.8],[6.0]]) # m/s^2  # x, y, z
 print(a)
 
 # mass of the sandwich panels
@@ -13,7 +13,7 @@ mass_transverse = 4.023293002 # kg
 n_sides = 4
 n_transverse = 3
 
-# mass of all internal components in each floor
+# mass of all internal components on each floor
 mass_components_0 = 109.2192 # kg
 mass_components_1 = 29.7898 # kg
 mass_components_2 = 0 # kg
@@ -33,12 +33,12 @@ def computeLugForce(mass, acceleration, n_attachements, n_holes):
     force_per_fastener = force / (n_attachements*n_holes) # force per fastener
     return force_per_fastener
 
-# forces on fasteners of attachments between transverse panels and main cylindrical shell
-mass_connection = mass_side * n_sides/n_transverse
-force_per_connection_fastener = computeLugForce(mass_connection, a, 8, 3)
+# forces on fasteners of attachments between closing and transverse panels
+mass_connection = mass_side/n_transverse
+force_per_connection_fastener = computeLugForce(mass_connection, a, 3, 2)
 print(f"Force per fastener for connecting attachments: {force_per_connection_fastener} N")
 
-# forces on fasteners of attachments between closing and transverse panels
+# forces on fasteners of attachments between transverse panels and main cylindrical shell
 for i in range(n_transverse):
     force_per_fastener = computeLugForce(eval(f'mass_{i}'), a, 8, 2)
     print(f"Force per fastener for floor {i}: {force_per_fastener} N")
@@ -46,7 +46,13 @@ for i in range(n_transverse):
 
 
 # pull-through check
+outer_diameter = np.arange(5, 21, 0.5) # mm
+inner_diameter = 5 # mm
+normal_stress = force_per_fastener / (np.pi * ((outer_diameter-inner_diameter/2)**2)) # MPa
 
+
+
+print(f"Normal stress on fasteners: {normal_stress} MPa")
 
 
 
