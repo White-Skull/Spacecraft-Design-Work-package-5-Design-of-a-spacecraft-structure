@@ -73,23 +73,23 @@ mass_connection = mass_side/n_transverse
 force_per_connection_fastener = computeLugForce(mass_connection, a, 3, 2)
 
 
-force_per_fastener_closing_transverse = []
+force_per_fastener_cyl_transverse = []
 
 # forces on fasteners of attachments between transverse panels and main cylindrical shell
 for i in range(n_transverse):
     force_per_fastener = computeLugForce(eval(f'mass_{i}'), a, 8, 2)
-    force_per_fastener_closing_transverse.append(force_per_fastener.flatten())
+    force_per_fastener_cyl_transverse.append(force_per_fastener.flatten())
 
     # pull-through check
     t_cyl, t_panels = 0.646, 0.7922   # mm , main cylindrical shell and face sheets of panels wall thickness
-    t_back_up = np.arange(1, 35, 0.5) # mm, back-up plate thickness
+    t_back_up = np.arange(1, 50, 0.5) # mm, back-up plate thickness
 
     F = np.abs(force_per_fastener.flatten())
     F_axial = F.max()                             # worst axial case
     F_inplane = np.sqrt(np.sum(F**2) + F**2).max()  # worst in-plane case
 
     for inner_diameter in [3, 4, 5, 6, 8]: # mm
-        outer_diameter = np.arange(inner_diameter+0.5, 40, 0.001) # mm
+        outer_diameter = np.arange(inner_diameter+0.5, 100, 0.001) # mm
 
         # crushing under the fastener head check
         area = np.pi/4 * (outer_diameter**2 - inner_diameter**2)
@@ -107,7 +107,7 @@ for i in range(n_transverse):
 
 
 print(f"The forces on each fastener for the connection between the transverse panels and cylindrical shell:")
-for i, force in enumerate(force_per_fastener_closing_transverse):
+for i, force in enumerate(force_per_fastener_cyl_transverse):
     print(f"Forces (x, y, z) on fastener for floor {i}: {force} N")
 print(f"Force per fastener for connecting attachments between closing and transverse panels: {force_per_connection_fastener} N")
 
@@ -117,7 +117,7 @@ rho_fastener, sigma_fastener = 4430e-9, 880    # kg/mm^3, MPa (Ti-6Al-4V, ASSUME
 rho_plate = 2810e-9                            # kg/mm^3 (Al 7075-T6)
 n_fasteners = 8*2*n_transverse
 
-F_all = np.abs(np.array(force_per_fastener_closing_transverse))
+F_all = np.abs(np.array(force_per_fastener_cyl_transverse))
 F_axial = F_all.max()
 F_inplane = np.sqrt(np.sum(F_all**2, axis=1, keepdims=True) + F_all**2).max()
 thin_parts = [("cylinder", 0.646), ("panel", 0.7922)]
@@ -132,7 +132,7 @@ for d in [3, 4, 5, 6, 8]:
         continue
 
     # smallest head diameter passing crushing and pull-through
-    for D_o in np.arange(d+0.5, 40, 0.001):
+    for D_o in np.arange(d+0.5, 100, 0.001):
         area = np.pi/4*(D_o**2 - d**2)
         if (all(F_axial/area < m["crush_allow"] for m in materials.values()) and
             all(F_axial/(np.pi*D_o*t) < materials[p]["shear_allow"] for p, t in thin_parts)):
@@ -142,7 +142,7 @@ for d in [3, 4, 5, 6, 8]:
 
     # thinnest back-up plate
     att = materials["attachment"]
-    for t_b in np.arange(0.1, 35, 0.0001):
+    for t_b in np.arange(0.1, 50, 0.0001):
         if F_inplane/(d*t_b) < att["sigma_allow"] and F_axial/(np.pi*D_o*t_b) < att["shear_allow"]:
             break
 
