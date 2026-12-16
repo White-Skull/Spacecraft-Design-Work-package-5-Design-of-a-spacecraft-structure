@@ -22,8 +22,8 @@ mass_1 = mass_side * n_sides/n_transverse + mass_components_1 + mass_transverse
 mass_2 = mass_closing
 
 # forces on fasteners of attachments between transverse panels and main cylindrical shell PER FASTENER
-mass_connection = mass_side * n_sides / n_transverse
-force_per_connection_fastener = computeLugForce(mass_connection, a, 8, 3)
+mass_connection = mass_side / n_transverse
+force_per_connection_fastener = computeLugForce(mass_connection, a, 3, 2)
 
 force_per_fastener_closing_transverse = []
 
