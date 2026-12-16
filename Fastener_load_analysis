@@ -2,13 +2,13 @@
 AE2111-I WP5 - Task 5.5: Design of the attachments
 ===========================================
   Z = launch-vehicle axis (up +)
-  Y = lateral.  The attachment's axial direction is y.
-  (x); the remaining axis is the in-plane transverse direction.
+  Y = lateral.
+  X = the remaining axis is the in-plane transverse direction for a right-handed coordinate system.
 
 ASSUMPTIONS
   A1  All fasteners are assumed to have the same diameter and material.
   A2  The fasteners are assumed to be symmetrically arranged wrt the attachment's symmetry planes per face.
-  A3  
+  A3  Shear stresses are calculated from the Von Mises criterion assuming pure shear loading. 
 """
 
 import numpy as np
@@ -16,7 +16,6 @@ import warnings
 
 # launch acceleration in 
 a = 9.80665*np.array([[1.8],[1.8],[6.0]]) # m/s^2  # x, y, z
-print(a)
 
 # mass of the sandwich panels
 mass_closing = 4.49827695 # kg
@@ -40,6 +39,19 @@ mass_2 = mass_closing
 for i in range(n_transverse):
     print(f"Total mass for floor {i}: {eval(f'mass_{i}'):.2f} kg")
 
+# material definitions
+# yield strengths in MPa. Panel and attachment entries are PLACEHOLDERS
+materials = {
+    "cylinder":   {"name": "Al 2219-T851", "sigma_yield": 352},
+    "panel":      {"name": "Al 2024-T3",   "sigma_yield": 345},
+    "attachment": {"name": "Al 7075-T6",   "sigma_yield": 503},
+}
+
+safety_factor = 1.5
+
+for m in materials.values():
+    m["sigma_allow"] = m["sigma_yield"] / safety_factor
+    m["shear_allow"] = m["sigma_yield"] / np.sqrt(3) / safety_factor
 
 
 def computeLugForce(mass, acceleration, n_attachements, n_holes):
@@ -50,44 +62,45 @@ def computeLugForce(mass, acceleration, n_attachements, n_holes):
 # forces on fasteners of attachments between closing and transverse panels
 mass_connection = mass_side/n_transverse
 force_per_connection_fastener = computeLugForce(mass_connection, a, 3, 2)
-print(f"Force per fastener for connecting attachments: {force_per_connection_fastener} N")
+
 
 force_per_fastener_closing_transverse = []
 
 # forces on fasteners of attachments between transverse panels and main cylindrical shell
 for i in range(n_transverse):
     force_per_fastener = computeLugForce(eval(f'mass_{i}'), a, 8, 2)
-    print(f"Force per fastener for floor {i}: {force_per_fastener} N")
     force_per_fastener_closing_transverse.append(force_per_fastener.flatten())
 
     # pull-through check
-    outer_diameter = np.arange(5, 21, 0.5) # mm
-    print(f'Outer diameters analyzed for floor {i}: {outer_diameter} mm')
     inner_diameter = 5 # mm
-    normal_stress = force_per_fastener / (np.pi * ((outer_diameter-inner_diameter/2)**2)) # MPa
-    print(f"Normal stress on fasteners of floor {i}: {normal_stress} MPa")
+    outer_diameter = np.arange(inner_diameter+0.5, 21, 0.5) # mm
+    t_cyl, t_panels = 0.646, 15.7922   # mm , main cylindrical shell and panels wall thickness
+    t_back_up = np.arange(1, 35, 0.5) # mm, back-up plate thickness
+    print(f'Outer diameters analyzed for floor {i}: {outer_diameter[0]} -- {outer_diameter[-1]} mm')
 
-    passed_pull_through_crushing = np.where(normal_stress < 50, True, False) # MPa
+    F = np.abs(force_per_fastener.flatten())
+    F_axial = F.max()                             # worst axial case
+    F_inplane = np.sqrt(np.sum(F**2) - F**2).max()  # worst in-plane case
 
-    t_cyl = 0.646   # mm , main cylindrical shell wall thickness
-    t_panels = 15.7922 # mm, sandwich panels wall thickness
-    t_back_up = np.arange(5, 35, 0.5) # mm, back-up plate thickness
+    # crushing under the fastener head check
+    area = np.pi/4 * (outer_diameter**2 - inner_diameter**2)
 
-    shear_stress_cyl = force_per_fastener / (t_cyl * np.pi * (inner_diameter/2)) # MPa
-    print(f"Shear stress on cylindrical shell for floor {i}: {shear_stress_cyl} MPa")
-    shear_stress_panels = force_per_fastener / (t_panels * np.pi * (inner_diameter/2)) # MPa
-    print(f"Shear stress on sandwich panels for floor {i}: {shear_stress_panels} MPa")
-    shear_stress_back_up = force_per_fastener / (t_back_up * np.pi * (inner_diameter/2)) # MPa
-    print(f"Shear stress on back-up plate for floor {i}: {shear_stress_back_up} MPa")
+    for part, t in [("cylinder", t_cyl), ("panel", t_panels), ("attachment", t_back_up)]:
+        mat = materials[part]
+        crush_ok = F_axial / area < mat["sigma_allow"]
+        tau = F_axial / (np.pi * outer_diameter.min() * t)
+        sigma_br = F_inplane / (inner_diameter * t)
+
+        print(f"Floor {i}, {part} ({mat['name']}): "
+              f"min D_o = {outer_diameter[crush_ok].min()} mm, "
+              f"pull-through OK: {np.all(tau < mat['shear_allow'])}, "
+              f"bearing OK: {np.all(sigma_br < mat['sigma_allow'])}")
+
 
 print(f"The forces on each fastener for the connection between the transverse panels and cylindrical shell:")
 for i, force in enumerate(force_per_fastener_closing_transverse):
     print(f"Forces (x, y, z) on fastener for floor {i}: {force} N")
-
-
-
-
-
+print(f"Force per fastener for connecting attachments between closing and transverse panels: {force_per_connection_fastener} N")
 
 
 
