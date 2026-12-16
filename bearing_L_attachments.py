@@ -1,5 +1,4 @@
 import numpy as np
-import warnings
 from test import computeLugForce
 
 # panels configuration
@@ -11,6 +10,16 @@ a = 9.80665 * np.array([[1.8], [1.8], [6.0]])
 mass_closing = 4.49827695  # kg
 mass_side = 5.622846188  # kg
 mass_transverse = 4.023293002  # kg
+
+# mass of all internal components in each floor
+mass_components_0 = 109.2192 # kg
+mass_components_1 = 29.7898 # kg
+mass_components_2 = 0 # kg
+
+# mass computation for each floor
+mass_0 = mass_side * n_sides/n_transverse + mass_components_0 + mass_closing
+mass_1 = mass_side * n_sides/n_transverse + mass_components_1 + mass_transverse     
+mass_2 = mass_closing
 
 # forces on fasteners of attachments between transverse panels and main cylindrical shell PER FASTENER
 mass_connection = mass_side * n_sides / n_transverse
@@ -38,7 +47,6 @@ class Bearing:
     def __init__(
         self,
         diameter,
-        t,
         sigma_br,
         material="metal",
         safety_factor=1.5,
@@ -56,91 +64,49 @@ class Bearing:
         self.sigma_plate, self.sf = sigma_br, safety_factor
 
     # Now we will assume symmetry and thus cg will always lie in the middle between the fasteners. So My will be zero
-    def get_bearing_forces_closing_transverse(self, plane: str):
-        """here we will need to split between the horizontal and vertical plane,
-        we will also need to get the force per floor. We get the forces for the attachments between the transverse
-        and closing panels. Note that due to symmetry the inplane moment to be considered will be zero.
-        Also we assume the same material for the horizontal and vertical back-up plates of the L-attachments. So that the
-        allowable bearing stress is the same."""
+    def get_bearing_forces_closing_transverse(self):
+        F = force_per_fastener_closing_transverse_array      
 
-        self.vertical_plane_attachment_loads_ct = []
-        self.thicknesses_vertical_plate_ct = []
+        self.vertical_loads_ct = np.hypot(F[:, 0], F[:, 2])    
+        self.horizontal_loads_ct = np.hypot(F[:, 0], F[:, 1])  
 
-        self.horizontal_plane_attachment_loads_ct = []
-        self.thicknesses_horizontal_plate_ct = []
+        denom = self.diameter * self.sigma_plate
+        self.thicknesses_vertical_plate_ct = self.vertical_loads_ct / denom
+        self.thicknesses_horizontal_plate_ct = self.horizontal_loads_ct / denom
 
-        # Start with the forces between the closing panel and the transverse panel. We will start from floor 0 and move to floor 2 (the top transverse panel).
-        for i in range(n_transverse):
-            if plane == "vertical":
-                f_inplane_x = force_per_fastener_closing_transverse_array[i, 0]
-                f_inplane_y = 0
-                f_inplane_z = force_per_fastener_closing_transverse_array[i, 2]
-                f_tot = np.sqrt(f_inplane_x**2 + f_inplane_y**2 + f_inplane_z**2)
+    def get_bearing_forces_shell_transverse(self):
+        F = force_per_connection_fastener.flatten()          
 
-                # now we can find the thickness for the back-up plate that each fastener would require and based on that get the maximum
-                t_v_plate_ct = f_tot / (self.diameter * self.self.sigma_plate)
+        self.vertical_load_st = np.hypot(F[0], F[2])
+        self.horizontal_load_st = np.hypot(F[0], F[1])
 
-                # finally append the data to the lists
-                self.vertical_plane_attachment_loads_ct.append[f_tot]
-                self.thicknesses_vertical_plate_ct.append(t_v_plate_ct)
-
-            if plane == "horizontal":
-                f_inplane_x = force_per_fastener_closing_transverse_array[i, 0]
-                f_inplane_y = force_per_fastener_closing_transverse_array[i, 1]
-                f_inplane_z = 0
-                f_tot = np.sqrt(f_inplane_x**2 + f_inplane_y**2 + f_inplane_z**2)
-
-                # similarly as before we calculate the thickness for the horizontal back-up plate
-                t_h_plate_ct = f_tot / (self.diameter * self.self.sigma_plate)
-
-                # finally append the data to the lists
-                self.horizontal_plane_attachment_loads_ct.append[f_tot]
-                self.thicknesses_horizontal_plate_ct.append[t_h_plate_ct]
-
-    def get_bearing_forces_shell_transverse(self, plane: str):
-        """here no loop is needed as the force is the same for all floors
-        And as before we assume the same material for the horizontal and vertical back-up plates of the L-attachments
-        """
-
-        self.vertical_plane_attachment_loads_st = []
-        self.t_v_plate_st = t_v_plate_st
-
-        self.horizontal_plane_attachment_loads_st = []
-        self.t_h_plate_st = t_h_plate_st
-
-        if plane == "vertical":
-            f_inplane_x = force_per_connection_fastener[0]
-            f_inplane_y = 0
-            f_inplane_z = force_per_connection_fastener[2]
-            f_tot = np.sqrt(f_inplane_x**2 + f_inplane_y**2 + f_inplane_z**2)
-
-            t_v_plate_st = f_tot / (self.diameter * self.self.sigma_plate)
-
-            self.vertical_plane_attachment_loads_st = [f_tot] * 3
-
-        if plane == "horizontal":
-            f_inplane_x = force_per_connection_fastener[0]
-            f_inplane_y = force_per_connection_fastener[1]
-            f_inplane_z = 0
-            f_tot = np.sqrt(f_inplane_x**2 + f_inplane_y**2 + f_inplane_z**2)
-
-            t_h_plate_st = f_tot / (self.diameter * self.self.sigma_plate)
-
-            self.horizontal_plane_attachment_loads_st = [f_tot] * 3
+        denom = self.diameter * self.sigma_plate
+        self.t_v_plate_st = self.vertical_load_st / denom
+        self.t_h_plate_st = self.horizontal_load_st / denom
 
     def report_initial_thicknesses(self):
         '''Here we report the initial thicknesses of the back-up plates of the L attachments before the iterations begin.
         We also include a safety factor of 1.15 (15%). '''
 
-        self.thicknesses_vertical_plate_closing_transverse = 1.15 * self.thicknesses_vertical_plate_ct 
-        self.thicknesses_horizontal_plate_closing_transverse = 1.15 * self.thicknesses_horizontal_plate_ct
-        self.thickness_vertical_plate_shell_transverse = 1.15 * self.t_v_plate_st
-        self.thicknesses_horizontal_plate_ct = 1.15 * self.t_h_plate_st
+        thicknesses_vertical_plate_closing_transverse = 1.15 * np.array(self.thicknesses_vertical_plate_ct)
+        thicknesses_horizontal_plate_closing_transverse = 1.15 * np.array(self.thicknesses_horizontal_plate_ct)
+        thickness_vertical_plate_shell_transverse = 1.15 * np.array(self.t_v_plate_st)
+        thicknesses_horizontal_plate_shell_transverse = 1.15 * np.array(self.t_h_plate_st)
 
+        return thicknesses_vertical_plate_closing_transverse, thicknesses_horizontal_plate_closing_transverse, thickness_vertical_plate_shell_transverse, thicknesses_horizontal_plate_shell_transverse
+    
     def wall_bearing_check(self, sigma_allow_wall, sigma_allow_shell):
         '''We hereby write a code to ensure the shell and the panels (closing and transverse do not fail)'''
+        pass
         
 
    
+b = Bearing(0.004, 352e6)
 
+b = Bearing(0.004, 352e6)
+b.get_bearing_forces_closing_transverse()
+b.get_bearing_forces_shell_transverse()
+results = b.report_initial_thicknesses()
 
+for t in results:
+    print(t * 1000, "mm")
